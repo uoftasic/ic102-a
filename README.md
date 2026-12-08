@@ -11,7 +11,7 @@ lab ships the layout it needs, so it assumes IC101 and nothing else. The digital
 
 ## Quick start
 
-Everything runs inside the team workbench image `hpretl/iic-osic-tools:2026.08`, plus a copy of
+Everything runs inside the team workbench image `hpretl/iic-osic-tools:2026.11`, plus a copy of
 the tool versions Tiny Tapeout's precheck uses on GitHub (Magic 8.3.568, KLayout 0.30.8, sky130A
 at `0536d02d`), which `labs/common/tt-tools` installs next to the image's. Students set up through
 the shared `workspace` and the noVNC desktop from [IC101](https://uoftasic.com/ic101/);

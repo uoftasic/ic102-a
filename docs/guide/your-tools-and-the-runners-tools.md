@@ -14,7 +14,7 @@ Your GDS goes through three sets of layout tools on its way from your keyboard t
 
 | Where | Magic | KLayout | sky130A PDK | Used for |
 |---|---|---|---|---|
-| The workbench (`hpretl/iic-osic-tools:2026.08`) | 8.3.681 | 0.30.11 | `026824c7` | Whatever you run in it yourself, unless you choose otherwise |
+| The workbench (`hpretl/iic-osic-tools:2026.11`) | 8.3.706 | 0.30.14 | `1689ac3f` | Whatever you run in it yourself, unless you choose otherwise |
 | The `gds` job's `custom_gds` step | – | 0.29.12 | – | The OASIS copy and the PNG render; it never checks anything |
 | The `precheck` job | 8.3.568 | 0.30.8 | `0536d02d` | All 15 checks |
 
@@ -33,19 +33,21 @@ Tiny Tapeout's analog specs say "Make sure the version of Magic matches the PDK"
 that the design rules live in the PDK's technology files and Magic reads them. A different Magic,
 or the same Magic with a different PDK, is in principle a different check.
 
-In practice the differences are smaller than that sounds. When the course's tools were set up, we
-ran precheck on 11 commits from 6 public analog projects whose runs on GitHub were still readable:
-six commits that had failed precheck and five that had passed. We ran each one twice, once with the
-runner's versions and once with the workbench's. With the runner's versions, the table matched the
-runner's every time, row for row and message for message; for two of the failing runs, the Magic
-report was the same file as the one the runner uploaded, byte for byte. The workbench's versions
-gave the same pass or fail on all 11, though some counts along the way differed: on one layout,
-KLayout 0.30.11 counted 7,089 edge pairs at one rule of the deck where 0.30.8 and the runner
-counted 7,053, and 1,303 where they counted 1,258, and both still ended at the same 1,740
-violations. Only one of the 11 layouts had a Magic DRC error,
-which is too few to say that Magic 8.3.681 always agrees with 8.3.568. The technology files of the
-two PDK commits differ by one line in their `wiring` section and in the version string; the DRC
-section is identical.
+In practice the differences are smaller than that sounds. When the course's tools were set up, in
+the workbench image of the time (2026.08, with Magic 8.3.681, KLayout 0.30.11 and the PDK at
+`026824c7`), we ran precheck on 11 commits from 6 public analog projects whose runs on GitHub were
+still readable: six commits that had failed precheck and five that had passed. We ran each one
+twice, once with the runner's versions and once with the workbench's. With the runner's versions,
+the table matched the runner's every time, row for row and message for message; for two of the
+failing runs, the Magic report was the same file as the one the runner uploaded, byte for byte. The
+workbench's versions gave the same pass or fail on all 11, though some counts along the way
+differed: on one layout, KLayout 0.30.11 counted 7,089 edge pairs at one rule of the deck where
+0.30.8 and the runner counted 7,053, and 1,303 where they counted 1,258, and both still ended at the
+same 1,740 violations. Only one of the 11 layouts had a Magic DRC error, which is too few to say
+that Magic 8.3.681 always agrees with 8.3.568. The technology files of the two PDK commits differ by
+one line in their `wiring` section and in the version string; the DRC section is identical. The same
+is true of the 2026.11 image's `1689ac3f`: its technology file has one line that precheck's doesn't,
+and a different version string.
 
 So the course treats precheck with the runner's versions as the check, and the workbench's tools as
 a second opinion.
@@ -61,8 +63,6 @@ built from its source, and the support tools at `9d13ff3`. It takes about a minu
 
 A few things are different from the runner, none of which the comparison above found to matter:
 
-- Python 3.11.16 here, 3.11.18 on the runner, because the workbench's installer offers nothing newer
-  in 3.11. The packages are the same versions, built for 3.11.
 - Magic is compiled here without its 3D display, because the image has no headers for it.
 - KLayout is klayout.org's own package of 0.30.8, not Nix's.
 - The pip `klayout` module that precheck imports is pinned at 0.30.13. The runner takes whatever
@@ -76,8 +76,8 @@ Which tools each of your `make` targets uses:
 | `make` (build the layout) | 8.3.568 | – | `0536d02d` |
 | `make precheck` | 8.3.568 | 0.30.8 | `0536d02d` |
 | `make lvs` | 8.3.568 to extract, the workbench's netgen to compare | – | `0536d02d` |
-| `make drc` | the workbench's 8.3.681 | – | the workbench's `026824c7` |
-| `make view` | the workbench's 8.3.681, with a display | – | the workbench's |
+| `make drc` | the workbench's 8.3.706 | – | the workbench's `1689ac3f` |
+| `make view` | the workbench's 8.3.706, with a display | – | the workbench's |
 
 `make drc` is there so you can compare the workbench's Magic and PDK with precheck's. On the
 layouts we tried it on while writing the course, it agreed
@@ -87,11 +87,13 @@ via, where precheck's row was ❌.
 
 The course builds your layout with precheck's Magic, rather than the workbench's, for two reasons.
 It's the version precheck checks with, which is what the specs' "matches the PDK" asks for. And the
-workbench's Magic 8.3.681 sometimes crashes when it runs a script in batch mode. When we set up
-the course's tools, we saw it crash on exit after it had written its files, and while this course
-was being written it crashed once halfway through writing a LEF and left the file 222 lines short.
-So every `make` target judges a Magic run by the files it wrote and never by its exit status, and
-you'll need the same habit in [Lab 05](../labs/lab-05-find-the-commit-that-broke-it-overview.md).
+workbench's Magic has crashed in batch mode. When we set up the course's tools, Magic 8.3.681, in
+the 2026.08 image, crashed on exit after it had written its files, and while this course was being
+written it crashed once halfway through writing a LEF and left the file 222 lines short. Magic
+8.3.706, in the 2026.11 image, didn't crash in twelve runs of `make selftest`, which is too few to
+say it never will. So every `make` target judges a Magic run by the files it wrote and never by its
+exit status, and you'll need the same habit in [Lab
+05](../labs/lab-05-find-the-commit-that-broke-it-overview.md).
 
 ## When Tiny Tapeout moves the tag
 

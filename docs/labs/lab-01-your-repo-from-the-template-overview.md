@@ -68,14 +68,14 @@ If you haven't set up the workbench yet, do
    ```
    Tool               Runner (pinned)      Here                 Workbench            Status
    ----               ---------------      ----                 ---------            ------
-   Python             3.11.18              3.11.16              3.12.3               ok (3.11)
-   Magic              8.3.568              8.3.568              8.3.681              ok
-   KLayout            0.30.8               0.30.8               0.30.11              ok
-   klayout (pip)      0.30.13              0.30.13              0.30.11              ok
-   gdstk (pip)        0.9.52               0.9.52               1.0.1                ok
+   Python             3.11.18              3.11.18              3.12.3               ok (3.11)
+   Magic              8.3.568              8.3.568              8.3.706              ok
+   KLayout            0.30.8               0.30.8               0.30.14              ok
+   klayout (pip)      0.30.13              0.30.13              0.30.14              ok
+   gdstk (pip)        0.9.52               0.9.52               1.0.2                ok
    yowasp-yosys       0.63.0.0.post1107    0.63.0.0.post1107    -                    ok
-   ciel               3.2.0                3.2.0                2.6.1                ok
-   sky130A PDK        0536d02d875c         0536d02d875c         026824c7969c         ok
+   ciel               3.2.0                3.2.0                3.3.0                ok
+   sky130A PDK        0536d02d875c         0536d02d875c         1689ac3f2dc7         ok
    tt-support-tools   9d13ff3e3e62         9d13ff3e3e62         -                    ok
 
    All pinned tools are installed at the runner's versions.

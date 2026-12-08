@@ -159,7 +159,7 @@ might matter later, paste the error line itself as well.
    <summary>Answer</summary>
 
    Because precheck, which decides whether your layout passes, uses Magic 8.3.568 with a
-   particular commit of the PDK, and the workbench has Magic 8.3.681 with a different one. Running
+   particular commit of the PDK, and the workbench has Magic 8.3.706 with a different one. Running
    precheck's own versions locally means a pass on your machine predicts a pass on the runner.
 
    </details>

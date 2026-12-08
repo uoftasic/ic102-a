@@ -163,7 +163,7 @@ Which of the three checks catches a short between the input and the output?
    failing:
 
    ```
-     Final result: Top level cell failed pin matching.
+     Final result: Netlists do not match.
      (no matching net)                          |Net: ua[1]                                 
      (no pin, node is ua[0])                    |ua[1]                                      
      Number of nets: 3 **Mismatch**             |Number of nets: 4 **Mismatch**             
