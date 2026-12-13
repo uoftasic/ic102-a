@@ -30,7 +30,7 @@ PROJECT="$(cd "$1" && pwd)" || die "no such folder: $1"
 
 # The runner has none of the workbench's settings, so start from a clean slate:
 # the workbench's PYTHONPATH points at its own Python 3.12 packages (including
-# KLayout 0.30.11's module), and KLAYOUT_PATH/KLAYOUT_HOME load its PDK setup.
+# the image's KLayout module), and KLAYOUT_PATH/KLAYOUT_HOME load its PDK setup.
 unset PYTHONPATH KLAYOUT_PATH PDKPATH
 export KLAYOUT_HOME="$ROOT/klayout-home"
 mkdir -p "$KLAYOUT_HOME"
@@ -41,7 +41,7 @@ case "$TT_TOOLSET" in
       || die "Magic, KLayout or the PDK isn't installed yet; run: make install"
     export PATH="$ROOT/venv/bin:$ROOT/magic-$MAGIC_VERSION/bin:$ROOT/bin:/usr/bin:/bin"
     export PDK_ROOT="$ROOT/pdk"
-    # The workbench's LD_LIBRARY_PATH starts with KLayout 0.30.11's libraries.
+    # The workbench's LD_LIBRARY_PATH starts with its own KLayout's libraries.
     unset LD_LIBRARY_PATH
     ;;
   workbench)

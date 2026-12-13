@@ -115,6 +115,23 @@ drc: check-gds
 # has layout/lvs/reference.py (the Lab 04 sandbox), whatever that script writes.
 LVS_REF := $(if $(wildcard layout/lvs/reference.py),$(BUILD)/reference.spice,layout/lvs/reference.spice)
 
+# netgen ends its report with "Final result: Circuits match uniquely." even when
+# a device is wired as in the reference but has another W or L. It then adds
+# "Property errors were found.", or, when the device is in a cell that the top
+# cell places, lists that cell under "The following cells had property errors:".
+# Either one means the layout doesn't match, and `make lvs` fails, as it does
+# for any other result. LVS_PROPS prints each difference,
+# from the lines after "Netlists match uniquely with property errors.":
+#   sky130_fd_pr__nfet_01v8:1 vs. sky130_fd_pr__nfet_01v8:M1:
+#    w circuit1: 0.55   circuit2: 0.65   (delta=16.7%, cutoff=1%)
+# where circuit 1 is the layout and circuit 2 the reference.
+LVS_PROPS = awk '/^Subcircuit summary:/ { getline; cell = $$3 } \
+  /^[^ ].* vs\. .*:$$/ { split($$1, a, ":"); split($$3, b, ":"); dev = a[1]; ref = "X" b[2]; next } \
+  /^$$/ { dev = "" } \
+  dev != "" && /^ +[A-Za-z_]+ circuit1:/ { u = ($$1 == "w" || $$1 == "l") ? " um" : ""; \
+    printf "  %s in %s (%s in the reference): %s = %s%s in the layout, %s%s in the reference\n", \
+      dev, cell, ref, toupper($$1), $$3, u, $$5, u }'
+
 lvs: check-gds
 	@[ -f layout/lvs/reference.py ] && python3 layout/lvs/reference.py $(TOP) > $(LVS_REF) || true
 	@[ -f $(LVS_REF) ] || { echo "no layout/lvs/reference.spice yet: Lab 03 adds it"; exit 1; }
@@ -128,7 +145,15 @@ lvs: check-gds
 	@[ -f $(BUILD)/lvs.report ] || { echo "netgen wrote no report; read $(BUILD)/netgen.log"; exit 1; }
 	@grep '^Final result' $(BUILD)/lvs.report | sed 's/^/  /'
 	@grep -E 'no pin|no matching|Mismatch' $(BUILD)/lvs.report | sort -u | head -40 | sed 's/^/  /' || true
+	@if grep -q 'Circuits match uniquely' $(BUILD)/lvs.report \
+	    && grep -qE 'Property errors were found|had property errors' $(BUILD)/lvs.report; then \
+	  echo "  Not a match: these devices are wired as in the reference, with other values:"; \
+	  $(LVS_PROPS) $(BUILD)/lvs.report | grep . \
+	    || echo "  (netgen found property errors; they follow \"with property errors\" in the report)"; \
+	fi
 	@echo "full report: $(BUILD)/lvs.report"
+	@grep -q 'Circuits match uniquely' $(BUILD)/lvs.report \
+	  && ! grep -qE 'Property errors were found|had property errors' $(BUILD)/lvs.report
 
 view:
 	@[ -f $(BUILD)/$(TOP).mag ] || { echo "nothing to show yet; run: make"; exit 1; }

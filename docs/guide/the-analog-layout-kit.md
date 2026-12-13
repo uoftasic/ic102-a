@@ -118,9 +118,10 @@ copies into your repository, wraps Tiny Tapeout's two files without changing the
   you can always see which part of the layout came from Tiny Tapeout and which from you.
 
 `make precheck` runs precheck on the result, `make lvs` compares it with the circuit it should
-contain, and `make view` opens it in Magic on the desktop. Here's the frame that Lab 01 commits,
-rendered the way the `gds_render` step renders it: the tile, the pins along both edges, the two
-power stripes at the left edge, and the two stubs at the bottom right.
+contain and fails unless every device, with its W and L, matches, and `make view` opens it in
+Magic on the desktop. Here's the frame that Lab 01 commits, rendered the way the `gds_render` step
+renders it: the tile, the pins along both edges, the two power stripes at the left edge, and the
+two stubs at the bottom right.
 
 ![The Lab 01 frame: a 161 × 225.76 µm tile with pins on the top and bottom edges, two power stripes near the left edge, and short stubs on ua[0] and ua[1].](../assets/img/ic102-a-render-frame.png){width=300}
 

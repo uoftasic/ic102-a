@@ -42,8 +42,9 @@ save $TOP.mag
 gds write gds/$TOP.gds
 lef write lef/$TOP.lef -hide -pinonly
 EOF
-# The workbench's Magic 8.3.681 sometimes segfaults as it exits in batch mode,
-# after it has written its files (two runs in three here), so judge each step
+# The workbench's Magic can segfault as it exits in batch mode, after it has
+# written its files (8.3.681, in the 2026.08 image, in two runs in three here;
+# 8.3.706, in 2026.11, in none of twelve), so judge each step
 # by its output and not by its exit status, and send the shell's crash notice
 # to the step's log. The frame's own GDS and LEF are deleted between the steps
 # so that a stubs step that failed can't leave them behind looking finished.

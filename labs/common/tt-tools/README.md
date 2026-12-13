@@ -1,6 +1,6 @@
 # `labs/common/tt-tools`: Tiny Tapeout's precheck in the workbench
 
-When you push to a repository made from Tiny Tapeout's analog template, the gds workflow runs Tiny Tapeout's precheck on your layout. Precheck doesn't use the tools in your workbench. It installs its own: Magic 8.3.568, KLayout 0.30.8 and the sky130A PDK at open_pdks commit `0536d02d`, where the workbench image has Magic 8.3.681, KLayout 0.30.11 and sky130A at `026824c7`. This folder installs precheck's versions next to the workbench's, without changing the image, and runs the same precheck on your repository, so you can read the runner's verdict before you push. IC102-A pins these versions on purpose; the other courses keep the workbench's.
+When you push to a repository made from Tiny Tapeout's analog template, the gds workflow runs Tiny Tapeout's precheck on your layout. Precheck doesn't use the tools in your workbench. It installs its own: Magic 8.3.568, KLayout 0.30.8 and the sky130A PDK at open_pdks commit `0536d02d`, where the workbench image has Magic 8.3.706, KLayout 0.30.14 and sky130A at `1689ac3f`. This folder installs precheck's versions next to the workbench's, without changing the image, and runs the same precheck on your repository, so you can read the runner's verdict before you push. IC102-A pins these versions on purpose; the other courses keep the workbench's.
 
 The writeups that use it are [Lab 02](https://uoftasic.com/ic102-a/labs/lab-02-read-the-red-x-overview.html) and [Lab 03](https://uoftasic.com/ic102-a/labs/lab-03-a-layout-that-passes-precheck-overview.html), and [Your tools and the runner's tools](https://uoftasic.com/ic102-a/guide/your-tools-and-the-runners-tools.html) explains why the versions differ.
 
@@ -29,20 +29,20 @@ You should see:
 ```
 Tool               Runner (pinned)      Here                 Workbench            Status
 ----               ---------------      ----                 ---------            ------
-Python             3.11.18              3.11.16              3.12.3               ok (3.11)
-Magic              8.3.568              8.3.568              8.3.681              ok
-KLayout            0.30.8               0.30.8               0.30.11              ok
-klayout (pip)      0.30.13              0.30.13              0.30.11              ok
-gdstk (pip)        0.9.52               0.9.52               1.0.1                ok
+Python             3.11.18              3.11.18              3.12.3               ok (3.11)
+Magic              8.3.568              8.3.568              8.3.706              ok
+KLayout            0.30.8               0.30.8               0.30.14              ok
+klayout (pip)      0.30.13              0.30.13              0.30.14              ok
+gdstk (pip)        0.9.52               0.9.52               1.0.2                ok
 yowasp-yosys       0.63.0.0.post1107    0.63.0.0.post1107    -                    ok
-ciel               3.2.0                3.2.0                2.6.1                ok
-sky130A PDK        0536d02d875c         0536d02d875c         026824c7969c         ok
+ciel               3.2.0                3.2.0                3.3.0                ok
+sky130A PDK        0536d02d875c         0536d02d875c         1689ac3f2dc7         ok
 tt-support-tools   9d13ff3e3e62         9d13ff3e3e62         -                    ok
 
 All pinned tools are installed at the runner's versions.
 ```
 
-The "Runner" column is what Tiny Tapeout's precheck job used when we read it on Nov 15 and 16, 2026, "Here" is what `make install` put in `.local/`, and "Workbench" is what the image has. Python matches on 3.11 rather than on the last digit, because the `uv` in the image offers nothing newer than 3.11.16; the packages are built for 3.11 either way.
+The "Runner" column is what Tiny Tapeout's precheck job used when we read it on Nov 15 and 16, 2026, "Here" is what `make install` put in `.local/`, and "Workbench" is what the image has. `make check-tools` compares Python on 3.11 only, not on the last digit, because the packages are built for 3.11 whatever the patch release.
 
 To see the whole chain work, run precheck on the smallest layout that should pass, the analog template's empty 1x2 frame drawn by Tiny Tapeout's own `magic_init_project.tcl`, with a short metal stub on `ua[0]` and `ua[1]`:
 
@@ -96,13 +96,12 @@ make precheck-workbench PROJECT=/foss/designs/your-repository
 
 We ran `make precheck` on 11 commits of 6 public analog projects whose precheck runs on GitHub were still readable, 6 that failed precheck and 5 that passed. The failures cover six of the 15 checks: Magic DRC, KLayout FEOL (1,740 violations on one layout), pin labels, the pin check, the power pin check and the analog pin check. On all 11, the table matched the runner's row for row, including the text of every failure. For two of the failing runs we could also download the runner's `precheck_reports` artifact: the Magic report was the same file, byte for byte, and the KLayout reports listed the same 1,740 and 2 markers at the same coordinates. On the layout with 1,740 FEOL violations, the intermediate counts that KLayout prints as it works through the deck (1,074 lines of them) were identical to the runner's log.
 
-The workbench's own tools gave the same 11 tables, so on these layouts the newer versions reach the same verdicts. They don't take the same path, though. On the FEOL layout, the `enclosing` check at line 1047 of the deck (`sky130A_mr.drc`, the li-over-licon enclosure) found 7,089 edge pairs with KLayout 0.30.11, where 0.30.8 and the runner found 7,053, and the one at line 1195 (metal 1 over mcon) found 1,303 where they found 1,258. Both versions still ended at 1,740 violations. Only one of the 11 layouts had a Magic DRC error, which is too few to say that Magic 8.3.681 always agrees with 8.3.568. That is why precheck with the pinned tools, and not the workbench's DRC, is the course's check.
+The workbench's own tools, in the 2026.08 image (Magic 8.3.681, KLayout 0.30.11), gave the same 11 tables, so on these layouts the newer versions reach the same verdicts. They don't take the same path, though. On the FEOL layout, the `enclosing` check at line 1047 of the deck (`sky130A_mr.drc`, the li-over-licon enclosure) found 7,089 edge pairs with KLayout 0.30.11, where 0.30.8 and the runner found 7,053, and the one at line 1195 (metal 1 over mcon) found 1,303 where they found 1,258. Both versions still ended at 1,740 violations. Only one of the 11 layouts had a Magic DRC error, which is too few to say that Magic 8.3.681 always agrees with 8.3.568. We haven't repeated this comparison with the 2026.11 image's tools. That is why precheck with the pinned tools, and not the workbench's DRC, is the course's check.
 
 ## Differences from the runner
 
 | Difference | Why it doesn't change precheck's result |
 |---|---|
-| Python 3.11.16 here, 3.11.18 on the runner | Every package is the same version, built for 3.11. |
 | Magic is compiled here from its 8.3.568 tag; the runner gets the nixpkgs build of the same tag | Nixpkgs builds it with no patches. Ours has no OpenGL or Cairo display (the image has no headers for them), and so `install.sh` deletes the 25 key bindings for the 3D window from Magic's startup file, because 8.3.568 crashes on them without OpenGL. Neither touches DRC, and the Magic reports matched on all 11 layouts. |
 | KLayout 0.30.8 comes from klayout.org's Ubuntu 24.04 package, plus five Qt 5 libraries from Ubuntu, instead of nixpkgs | Same release; the per-rule counts matched the runner's line for line. |
 | The pip `klayout` module is pinned at 0.30.13 | Precheck allows any 0.30.x, so the runner takes the newest on the day: 0.30.12 on Nov 2, 0.30.13 on Nov 15. |
@@ -117,7 +116,7 @@ The workbench's own tools gave the same 11 tables, so on these layouts the newer
 |---|---|
 | `The read operation timed out` while the PDK downloads | The download server didn't answer in time; precheck on GitHub has failed the same way (erik1567/ttsky26d-VCO, run 42570954316). Run `make install` again. It resumes at the part that failed. |
 | `make: *** [Makefile:30: precheck] Error 1` after the table, or, when you ran `make precheck` from your repository, `make[1]: *** [Makefile:30: precheck] Error 1` and then `make: *** [Makefile:104: precheck] Error 2` | That is precheck's failure passed on by `make`: once by this folder's Makefile, and once more by your repository's, which runs it. Read the ❌ rows in the table above it. |
-| `Segmentation fault` in a log under `.local/selftest/` | The workbench's Magic 8.3.681 sometimes crashes as it exits in batch mode, after it has written its files. `make selftest` checks the files instead of the exit status, so the crash doesn't fail the test. |
+| `Segmentation fault` in a log under `.local/selftest/` | The workbench's Magic can crash as it exits in batch mode, after it has written its files: 8.3.681, in the 2026.08 image, did so in two runs in three (8.3.706, in 2026.11, didn't in twelve). `make selftest` checks the files instead of the exit status, so the crash doesn't fail the test. |
 
 ## Targets
 
