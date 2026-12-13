@@ -104,12 +104,13 @@ Can you draw a wire that DRC, LVS and precheck all accept?
      (no pin, node is inv0/Y)                   |ua[1]                                      
      ua[1]                                      |(no matching pin)                          
    full report: layout/build/lvs.report
+   make: *** [Makefile:149: lvs] Error 1
    ```
 
-   The left column is your layout and the right column is the reference. The reference has a pin
-   `ua[1]` on the inverter's output, while in your layout the inverter's output, `inv0/Y`, isn't
-   connected to any pin at all. Precheck sees the same gap in its own way: `make precheck` fails
-   one check:
+   `make lvs` ends with an error whenever the layout doesn't match. The left column is your layout
+   and the right column is the reference. The reference has a pin `ua[1]` on the inverter's output,
+   while in your layout the inverter's output, `inv0/Y`, isn't connected to any pin at all.
+   Precheck sees the same gap in its own way: `make precheck` fails one check:
 
    ```
    | Analog pin check | ❌ Fail: Analog pin `ua[1]` is not connected to any adjacent metal but `analog_pins` is set to 2 in `info.yaml`. Either wire up `ua[1]` to your design or decrease `analog_pins` to 1. |
@@ -138,6 +139,17 @@ Can you draw a wire that DRC, LVS and precheck all accept?
    ```
      Final result: Circuits match uniquely.
    ```
+
+   netgen prints that line even when a transistor is wired as in the reference but has another W
+   or L. `make lvs` then adds a line for each value that differs, and fails:
+
+   ```
+     Final result: Circuits match uniquely.
+     Not a match: these devices are wired as in the reference, with other values:
+     sky130_fd_pr__nfet_01v8 in ic102_inv (XM1 in the reference): W = 0.55 um in the layout, 0.65 um in the reference
+   ```
+
+   The layout matches only when `make lvs` ends without an error.
 
 6. Run `make precheck`. You should see `Precheck passed` and all 15 checks ✅.
 
